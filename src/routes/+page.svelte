@@ -277,9 +277,9 @@
 	ランキング・トップバナー・詳細パネルの3か所で同じ見え方にするため snippet にしている。
 -->
 {#snippet regionName(name: string)}{@const parts =
-		splitRegionName(name)}{parts.base}{#if parts.prefecture}<span class="name-pref"
-			>（{parts.prefecture}）</span
-		>{/if}{/snippet}
+		splitRegionName(name)}{parts.base}{#if parts.prefecture}<span class="name-pref">
+			（{parts.prefecture}）
+		</span>{/if}{/snippet}
 
 <!--
 	ランキングの1行。お気に入りセクションと全国リストで同じものを描くため snippet にしている。
@@ -328,8 +328,10 @@
 							class="jma-alert-badge"
 							aria-hidden="true"
 							onmouseenter={(e) => showJmaTooltip(e, city.details.jma!.areas)}
-							onmouseleave={hideJmaTooltip}>⚠</span
+							onmouseleave={hideJmaTooltip}
 						>
+							⚠
+						</span>
 					{/if}
 				</div>
 				{#if !compact && city.reasons.length > 0}
@@ -397,8 +399,9 @@
 				{#if $loading}
 					<span class="status-text blink">更新中</span>
 				{:else if $lastUpdated}
-					<span class="status-text" title="データ取得時刻">Updated: {formatTime($lastUpdated)}</span
-					>
+					<span class="status-text" title="データ取得時刻">
+						Updated: {formatTime($lastUpdated)}
+					</span>
 				{/if}
 				<button class="share-btn" onclick={shareTwitter}>𝕏 シェア</button>
 			</div>
@@ -453,9 +456,9 @@
 				onkeydown={(e) => e.key === 'Escape' && (filterQuery = '')}
 			/>
 			{#if filtering}
-				<button class="filter-clear" onclick={() => (filterQuery = '')} aria-label="絞り込みを解除"
-					>✕</button
-				>
+				<button class="filter-clear" onclick={() => (filterQuery = '')} aria-label="絞り込みを解除">
+					✕
+				</button>
 			{/if}
 		</div>
 		<!--
@@ -600,9 +603,9 @@
 				aria-label="閉じる"
 			></button>
 			<div class="detail-panel" role="document">
-				<button class="close-btn" onclick={() => selectedRegion.set(null)} aria-label="閉じる"
-					>✕</button
-				>
+				<button class="close-btn" onclick={() => selectedRegion.set(null)} aria-label="閉じる">
+					✕
+				</button>
 
 				<div class="detail-header">
 					<div class="detail-score-block">
@@ -662,8 +665,10 @@
 											class:jma-chip-danger={w.includes('危険警報')}
 											class:jma-chip-warning={!w.includes('特別警報') &&
 												!w.includes('危険警報') &&
-												w.includes('警報')}>{w}</span
+												w.includes('警報')}
 										>
+											{w}
+										</span>
 									{/each}
 								</div>
 							</div>
@@ -675,9 +680,9 @@
 					<div class="hazard-section hazard-tsunami">
 						<span class="hazard-icon">🌊</span>
 						<div class="hazard-body">
-							<span class="hazard-title"
-								>{TSUNAMI_LABELS[$selectedRegion.details.tsunami.level]}</span
-							>
+							<span class="hazard-title">
+								{TSUNAMI_LABELS[$selectedRegion.details.tsunami.level]}
+							</span>
 							{#if $selectedRegion.details.tsunami.areaName}
 								<span class="hazard-sub">{$selectedRegion.details.tsunami.areaName}</span>
 							{/if}
@@ -717,9 +722,9 @@
 									style="color:{scoreColor($selectedRegion.riskScore)}"
 								>
 									{#if $selectedRegion.rawScore > $selectedRegion.riskScore}
-										{$selectedRegion.rawScore} → {$selectedRegion.riskScore}<small
-											>（上限100）</small
-										>
+										{$selectedRegion.rawScore} → {$selectedRegion.riskScore}<small>
+											（上限100）
+										</small>
 									{:else}
 										{$selectedRegion.riskScore}
 									{/if}
@@ -750,9 +755,9 @@
 							</div>
 							<div class="obs-cell">
 								<span class="obs-label">💨 風速 / 突風</span>
-								<span class="obs-val"
-									>{w.windSpeed.toFixed(0)}<small>/{w.windGusts.toFixed(0)} km/h</small></span
-								>
+								<span class="obs-val">
+									{w.windSpeed.toFixed(0)}<small>/{w.windGusts.toFixed(0)} km/h</small>
+								</span>
 							</div>
 							{#if w.snowfall > 0}
 								<div class="obs-cell">
@@ -774,9 +779,9 @@
 						{#if $selectedRegion.details.air?.pm25 !== null && $selectedRegion.details.air?.pm25 !== undefined}
 							<div class="obs-cell">
 								<span class="obs-label">🌫 PM2.5</span>
-								<span class="obs-val"
-									>{$selectedRegion.details.air.pm25.toFixed(1)}<small>μg/m³</small></span
-								>
+								<span class="obs-val">
+									{$selectedRegion.details.air.pm25.toFixed(1)}<small>μg/m³</small>
+								</span>
 							</div>
 						{/if}
 					</div>
