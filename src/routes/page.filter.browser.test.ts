@@ -33,7 +33,7 @@ vi.mock('#lib/stores/riskStore.ts', async () => {
 });
 
 /**
- * **タイル画像を取りに行かせない。** テストはネットワークに出ない（CLAUDE.md）。
+ * **タイル画像を取りに行かせない。** テストはネットワークに出ない（.claude/rules/testing.md）。
  * ページは `import('leaflet')` で遅延読み込みするが、モジュールキャッシュを共有するので
  * ここで prototype を差し替えておけば地図の初期化時にも効く。
  *

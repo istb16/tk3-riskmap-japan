@@ -5,7 +5,7 @@ import type { AlertLevel, ShindoLevel, TsunamiLevel } from '../types';
  * 閾値・加点・理由文言（＝ポリシー）はすべてここに集約し、
  * riskCalculator.ts は「どう評価するか」だけに専念させる。
  *
- * CLAUDE.md のスコアリング表と1対1で対応する。
+ * .claude/rules/scoring.md のスコアリング表と1対1で対応する。
  *
  * ## スコアの意味（この尺度がすべての配点の基準）
  *
