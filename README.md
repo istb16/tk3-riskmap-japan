@@ -22,7 +22,7 @@
 - 北海道8地域: 宗谷 / 上川・留萌 / 網走・北見・紋別 / 十勝 / 釧路・根室 / 胆振・日高 / 石狩・空知・後志 / 渡島・檜山
 - 離島10地域: 伊豆・小笠原諸島 / 佐渡 / 隠岐 / 壱岐・対馬 / 五島 / 種子島・屋久島 / 奄美 / 大東島 / 宮古島 / 八重山
 
-都道府県を県庁所在地1点で代表しない理由は [CLAUDE.md の対象地域](CLAUDE.md#対象地域regionsts) を参照。
+都道府県を県庁所在地1点で代表しない理由は [対象地域の決まり](.claude/rules/regions.md) を参照。
 
 ## 技術スタック
 
@@ -48,7 +48,7 @@
 | Open-Meteo Air Quality | PM2.5・AQI                                     |
 | USGS FDSN              | 地震のフォールバック（推定震度）               |
 
-エンドポイントと選定の注意点は [CLAUDE.md の使用API](CLAUDE.md#使用apiすべて無料apiキー不要フロント直接fetch) を参照。
+エンドポイントと選定の注意点は [使用APIと気象庁データの注意](.claude/rules/jma-api.md) を参照。
 
 ## スコアリングロジック
 
@@ -73,11 +73,11 @@
 | 30–49  | 警戒 | レベル3            |
 | 50–100 | 危険 | レベル4以上        |
 
-配点の基準と段階表は [CLAUDE.md のスコアリングロジック](CLAUDE.md#スコアリングロジック) を参照。
+配点の基準と段階表は [スコアリングの決まり](.claude/rules/scoring.md) を参照。
 
 ## 見た目
 
-tk3.biz のアプリで共通の土台（`src/lib/styles/tk-base.css`）を使い、端末の設定に従って明るい配色と暗い配色を切り替える。危険度の色と決まりは [CLAUDE.md のカラーパレット](CLAUDE.md#カラーパレット) を参照。
+tk3.biz のアプリで共通の土台（`src/lib/styles/tk-base.css`）を使い、端末の設定に従って明るい配色と暗い配色を切り替える。危険度の色と決まりは [見た目の決まり](.claude/rules/ui.md) を参照。
 
 ## ディレクトリ構成
 
@@ -101,8 +101,6 @@ src/
     +layout.svelte      # 共通の土台と app.css の読み込み
     +page.svelte        # メインUI（ランキング + 地図 + 詳細パネル）
 ```
-
-ファイルごとの説明は [CLAUDE.md のディレクトリ構成](CLAUDE.md#ディレクトリ構成) を参照。
 
 ## 開発環境のセットアップ
 
@@ -130,7 +128,7 @@ npm run verify:jma    # 気象庁コード表の追随確認（実APIにアク�
 
 ## テスト
 
-テストファイルは対象ファイルと同じディレクトリに置く。`*.test.ts` はロジック（`npm test`）、`*.browser.test.ts` はブラウザモード（`npm run test:browser`）、`*.live.test.ts` は実API（`npm run verify:jma`）。詳しくは [CLAUDE.md のテスト方針](CLAUDE.md#テスト方針) を参照。
+テストファイルは対象ファイルと同じディレクトリに置く。`*.test.ts` はロジック（`npm test`）、`*.browser.test.ts` はブラウザモード（`npm run test:browser`）、`*.live.test.ts` は実API（`npm run verify:jma`）。詳しくは [テストの決まり](.claude/rules/testing.md) を参照。
 
 ## Firebase Hosting デプロイ
 
