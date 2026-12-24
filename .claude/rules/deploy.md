@@ -45,12 +45,11 @@ PR では `.github/workflows/ci.yml` が、下の 2 つのジョブと同じ確�
   `HTTP Error: 403, Permission denied to get service [firebasehosting.googleapis.com]` で落ちる
   （15.28.1 では問い合わせていなかった）。
   サービスアカウントを作り直すときは Hosting 系のロールと合わせて付ける
-- **firebase-tools の版は `deploy.yml` で固定している**（`npx firebase-tools@15.36.0`）。
+- **firebase-tools の版は `deploy.yml` で固定している**（`npx firebase-tools@16.0.1`）。
   以前は `@latest` で、新しい版の挙動の変化（上の 403 など）に気づかず切り替わっていた。
   上げるときは版を書き換え、デプロイが通ることを確かめる
-- **`deploy` ジョブの Node は 24 に留めている**（`browser-tests` は 26）。firebase-tools が依存する
-  `superstatic` が engines で `"20 || 22 || 24"` を要求し、26 だと `npx` が `EBADENGINE` で落ちる。
-  superstatic が対応したら揃えて上げる
+- **Node はどのジョブも 26。** `.npmrc` の `engine-strict=true` が `npx` にも効くので、firebase-tools は
+  Node 26 に対応した 16 以降を使う（15 系は依存の `superstatic` が 26 に未対応で、`EBADENGINE` で落ちる）
 
 ## TypeScript のバージョン
 
