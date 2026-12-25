@@ -8,7 +8,7 @@ updates:
       npm-dependencies:
         patterns: ['*']
         update-types: [minor, patch]
-    # TypeScript は 6 系に据え置き（TS 7 を阻んでいるライブラリは .claude/rules/deploy.md 参照）
+    # typescript は ESLint 用に 6 系を残している（型の確かめは 7 系。.claude/rules/deploy.md 参照）
     ignore:
       - dependency-name: typescript
         versions: ['>=6.1']
