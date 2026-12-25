@@ -53,15 +53,9 @@ PR では `.github/workflows/ci.yml` が、下の 2 つのジョブと同じ確�
 
 ## TypeScript のバージョン
 
-**TypeScript は 6 系に据え置き。以下が TS 7 に対応したら上げる**（2026-08-14 に一度見送り、
-2026-10-28・2026-12-01（TS 7.0.2）時点でも未対応を確認）:
+**型の確かめ（`npm run check`）は TypeScript 7.1 で行う**（`svelte-check --tsgo`）。`typescript-eslint` 8.x が
+`typescript <6.1.0` しか受け付けないため、`typescript` は 6.0 系を残し、7 系は `@typescript/native` という別名で
+並べて入れている。`.svelte` は `@sveltejs/ts-content-mapper` が読む（`tsconfig.json` の `contentMappers`）。
 
-- `@sveltejs/kit` 3.x — peerDependencies が `typescript: ^6.0.0`。`svelte-kit sync` が
-  TS の JS API（`ts.readConfigFile` / `ts.parseJsonConfigFileContent`）で tsconfig を検証するため、
-  JS API を持たない TS 7（Go ネイティブ版）では落ちる
-- `svelte-check` 4.x — peerDependencies が `typescript: ^5.0.0 || ^6.0.0`（内部の `svelte2tsx` は
-  0.7.64 で `^7.1.0-0` を受け入れ始めたが、7.0.x は対象外）
-- `typescript-eslint` 8.x（`@typescript-eslint/*` 一式）— peerDependencies が `typescript: >=4.8.4 <6.1.0`
-
-確認は `npm view <pkg> peerDependencies`。Dependabot は `typescript` の 6.1 以上を無視する設定にしてある（typescript-eslint の peer が `<6.1.0` のため）
-（`.github/dependabot.yml`）。上げるときはそこも外す
+`typescript-eslint` の peerDependencies が 7 系を含んだら（`npm view typescript-eslint peerDependencies`）、
+`typescript` を 7 系に上げ、`@typescript/native` と `--tsgo` と、`.github/dependabot.yml` の `typescript` の除外を外す
