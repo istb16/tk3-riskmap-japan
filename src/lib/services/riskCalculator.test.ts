@@ -873,6 +873,31 @@ describe('calculateRegionRisk', () => {
 		expect(result.details.weather).toBeUndefined();
 	});
 
+	it('気象APIが失敗しても気象庁の警報・早期注意情報をスコアに反映する', async () => {
+		vi.mocked(fetchWeatherBatch).mockRejectedValue(new Error('429'));
+		vi.mocked(fetchAllJmaWarnings).mockResolvedValue([
+			makeJma({ snow: 'warning', coast: 'advisory' }, { snow: '大雪警報', coast: '波浪注意報' }),
+		]);
+		vi.mocked(fetchEarlyWarningAll).mockResolvedValue([
+			{ wind: { phenomenon: '暴風', probability: '高' } },
+		]);
+		const result = await calculateRegionRisk(TOKYO);
+		// 大雪警報30 + 波浪注意報10 + 早期注意情報5
+		expect(result.riskScore).toBe(45);
+		expect(result.reasons).toContain('大雪警報');
+		expect(result.reasons).toContain('波浪注意報');
+		expect(result.riskTypes).toContain('snow');
+		expect(result.details.weather).toBeUndefined();
+	});
+
+	it('気象APIと警報APIの両方が失敗したら気象のスコアは付けない', async () => {
+		vi.mocked(fetchWeatherBatch).mockRejectedValue(new Error('429'));
+		vi.mocked(fetchAllJmaWarnings).mockRejectedValue(new Error('fail'));
+		const result = await calculateRegionRisk(TOKYO);
+		expect(result.riskScore).toBe(0);
+		expect(result.reasons).toEqual(['現在危険情報なし']);
+	});
+
 	it('津波・火山APIが失敗しても他のスコアを返す', async () => {
 		vi.mocked(fetchTsunamiAll).mockRejectedValue(new Error('fail'));
 		vi.mocked(fetchVolcanoAll).mockRejectedValue(new Error('fail'));

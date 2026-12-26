@@ -157,9 +157,12 @@ function alertCandidate(
  * 気象庁の警報が取得できている場合はそれを正とするが、気象庁は「早期注意情報」を
  * 警報JSONに含めないため、Open-Meteo から推定したレベルを雨カテゴリの下限として併用する
  * （推定は天気コードと降水量が主な根拠なので雨カテゴリに割り当てる）。
+ *
+ * `w` が null（Open-Meteo を取得できなかった）でも、気象庁の警報だけで採点する。
+ * 観測値がないことを理由に警報まで落とすと、危険度を実際より低く見せてしまう。
  */
 export function scoreWeather(
-	w: WeatherData,
+	w: WeatherData | null,
 	jma?: JmaData | null,
 	/**
 	 * 気象庁の警報を取得できたか。取得できなかったときだけ Open-Meteo の推定レベルを使う。
@@ -174,7 +177,7 @@ export function scoreWeather(
 
 	const jmaLevels = jma?.categoryLevels ?? emptyCategoryLevels();
 	const jmaNames = jma?.categoryNames;
-	const observedAtSuffix = w.observedAt ? ` ${formatDateTime(w.observedAt)}観測` : '';
+	const observedAtSuffix = w?.observedAt ? ` ${formatDateTime(w.observedAt)}観測` : '';
 
 	/** そのカテゴリで気象庁が発令していれば正式名称を返す。 */
 	const officialName = (category: WeatherCategory): string | undefined =>
@@ -199,7 +202,7 @@ export function scoreWeather(
 	// 雨だけは Open-Meteo の推定レベルを併用するため個別に組み立てる。
 	// 推定は気象庁のデータが取れなかったときだけの代替とする
 	// （気象庁が発表していない「警報」を推定で出すと、発表と誤認させる恐れがあるため）。
-	const estimatedLevel = jmaWarningsAvailable ? 'none' : w.alertLevel;
+	const estimatedLevel = jmaWarningsAvailable || !w ? 'none' : w.alertLevel;
 	const rainLevel = maxAlertLevel(jmaLevels.rain, estimatedLevel);
 	const rainIsOfficial = jmaLevels.rain === rainLevel;
 	const rainAlert = alertCandidate(
@@ -217,22 +220,22 @@ export function scoreWeather(
 	}> = [
 		{
 			riskType: 'weather',
-			candidates: [rainAlert, tierCandidate(w.precipitation, PRECIPITATION_TIERS)],
+			candidates: [rainAlert, w && tierCandidate(w.precipitation, PRECIPITATION_TIERS)],
 		},
 		{
 			riskType: 'snow',
 			candidates: [
 				jmaAlert('snow'),
-				tierCandidate(w.snowfall, SNOWFALL_TIERS),
-				tierCandidate(w.snowDepthCm, SNOW_DEPTH_TIERS),
+				w && tierCandidate(w.snowfall, SNOWFALL_TIERS),
+				w && tierCandidate(w.snowDepthCm, SNOW_DEPTH_TIERS),
 			],
 		},
 		{
 			riskType: 'weather',
 			candidates: [
 				jmaAlert('wind'),
-				tierCandidate(w.windSpeed, WIND_TIERS),
-				tierCandidate(w.windGusts, GUST_TIERS),
+				w && tierCandidate(w.windSpeed, WIND_TIERS),
+				w && tierCandidate(w.windGusts, GUST_TIERS),
 			],
 		},
 		{ riskType: 'weather', candidates: [jmaAlert('coast')] },
@@ -248,9 +251,9 @@ export function scoreWeather(
 	// 気温：高温側と低温側を1つのカテゴリとして競わせる。
 	// 低温側は気象庁の低温注意報・霜注意報も候補に含める。
 	// 他カテゴリと同じく pickMaxCandidate に通すことで、非採用の候補が note に残る。
-	const heat = tierCandidate(w.apparentTemperature, HEAT_TIERS);
+	const heat = w && tierCandidate(w.apparentTemperature, HEAT_TIERS);
 	const temperature = pickMaxCandidate(
-		[heat, tierBelowCandidate(w.apparentTemperature, COLD_TIERS), jmaAlert('temperature')],
+		[heat, w && tierBelowCandidate(w.apparentTemperature, COLD_TIERS), jmaAlert('temperature')],
 		usedLabels
 	);
 	if (temperature) {
@@ -433,7 +436,8 @@ function buildRegionRisk(region: Region, inputs: RegionInputs, now: number): Reg
 	const jma = mergeEarlyWarnings(inputs.jma, inputs.early);
 
 	const contributions: ScoreContribution[] = [];
-	if (weather) contributions.push(scoreWeather(weather, jma, inputs.jma !== null));
+	// 気象庁の警報は Open-Meteo とは別の取得元なので、weather が null でも採点する
+	contributions.push(scoreWeather(weather, jma, inputs.jma !== null));
 	if (earthquake) contributions.push(scoreEarthquake(earthquake));
 	if (tsunami) contributions.push(scoreTsunami(tsunami));
 	if (volcano) contributions.push(scoreVolcano(volcano));

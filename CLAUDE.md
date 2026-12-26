@@ -86,6 +86,8 @@ Prettier の既定（`endOfLine: "lf"`）と食い違って **`npm run lint` が
 - [`.grill/jma-warning-r8-migration.md`](.grill/jma-warning-r8-migration.md)
   （警報取得を全国一括 `r8/map.json` へ移行。per-office 凍結の実測・フォールバック非採用・
   雨の残存減衰を作らない判断）
+- [`.grill/jma-warning-without-open-meteo.md`](.grill/jma-warning-without-open-meteo.md)
+  （Open-Meteo を取得できないときも気象庁の警報を採点する）
 
 ## TypeScript 型規約
 
