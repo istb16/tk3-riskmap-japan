@@ -38,6 +38,10 @@ PR では `.github/workflows/ci.yml` が、下の 2 つのジョブと同じ確�
   気象庁側の不調でデプロイが止まる。あれは人が回して結果を見るもの
 - Chromium のダウンロードは `~/.cache/ms-playwright` にキャッシュしている
   （`--with-deps` の apt はキャッシュされない）
+- **Chromium を入れる手順は `.github/actions/install-chromium` にまとめ、`ci.yml` と `deploy.yml` の両方から使う。**
+  `--with-deps` の `apt-get update` は、ランナーに初めから登録されている `packages.microsoft.com` が
+  落ちるだけで失敗する（2026-12-21 に 403 で発生）。Chromium の依存には要らないので、先に登録を外す。
+  Ubuntu のミラーなどの一時的な障害には、1 回だけやり直して備える
 - **CI のサービスアカウント（`secrets.FIREBASE_SERVICE_ACCOUNT`）には
   `Service Usage ユーザー`（`roles/serviceusage.serviceUsageConsumer`）のロールが要る。**
   firebase-tools 15.34.1 時点で、デプロイ前に Firebase Hosting API の有効状態を

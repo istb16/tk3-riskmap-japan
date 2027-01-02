@@ -1,0 +1,26 @@
+# ブラウザテストで使う Chromium と、その依存（apt）を入れる。ci.yml と deploy.yml の両方から使う。
+name: Install Chromium
+description: Playwright の Chromium と apt の依存を、外部の障害に備えて入れる
+
+runs:
+  using: composite
+  steps:
+    # --with-deps は apt-get update を走らせる。ランナーに初めから登録されている
+    # packages.microsoft.com が落ちると、Chromium の依存と関係ないのに update ごと失敗するので外す（#17）
+    - name: Remove unused Microsoft apt sources
+      shell: bash
+      run: |
+        files=$(grep -rl 'packages\.microsoft\.com' /etc/apt/sources.list.d || true)
+        echo "外す登録: ${files:-なし}"
+        if [ -n "$files" ]; then
+          xargs -d '\n' sudo rm -f <<< "$files"
+        fi
+
+    # Ubuntu のミラーや Chromium の配布元の一時的な障害に備えて、1 回だけやり直す
+    - name: Install Chromium with dependencies
+      shell: bash
+      run: |
+        npx playwright install --with-deps chromium && exit 0
+        echo "::warning::Chromium のインストールに失敗したため、30 秒後に 1 回やり直します"
+        sleep 30
+        npx playwright install --with-deps chromium

@@ -45,7 +45,7 @@ jobs:
           restore-keys: playwright-${{ runner.os }}-
 
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        uses: ./.github/actions/install-chromium
 
       - name: Run browser tests
         run: npm run test:browser
